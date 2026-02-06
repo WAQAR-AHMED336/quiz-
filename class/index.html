@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CSS Quiz - Stylish</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #fff;
+}
+
+.quiz-card {
+    background: #1b1b1b;
+    width: 90%;
+    max-width: 450px;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #ff0080;
+    animation: pop 0.5s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+h2 { text-align: center; margin-bottom: 20px; color: #ff66cc; }
+
+#progress { height: 6px; width: 100%; background: #333; border-radius: 10px; overflow: hidden; margin-bottom: 15px; }
+
+#bar { height: 100%; width: 0%; background: #ff66cc; transition: 0.3s; }
+
+#question { font-size: 18px; margin-bottom: 15px; }
+
+.option {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 10px;
+    background: #222;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    font-size: 16px;
+}
+
+.option:hover {
+    background: #ff66cc;
+    color: #000;
+    transform: translateX(5px);
+}
+
+#next-btn {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #ff66cc;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    display: none;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+#next-btn:hover { background: #ff33aa; transform: scale(1.05); }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <h2>CSS Quiz</h2>
+
+    <div id="progress">
+        <div id="bar"></div>
+    </div>
+
+    <div id="question">Question here</div>
+
+    <button class="option" onclick="selectAnswer(0)"></button>
+    <button class="option" onclick="selectAnswer(1)"></button>
+    <button class="option" onclick="selectAnswer(2)"></button>
+    <button class="option" onclick="selectAnswer(3)"></button>
+
+    <button id="next-btn" onclick="nextQuestion()">Next ➡</button>
+</div>
+
+<script>
+const quizData = [
+    {question:"CSS ka full form kya hai?", options:["Cascading Style Sheets","Creative Style System","Computer Style Sheets","Colorful Style Sheets"], answer:0},
+    {question:"CSS file ko HTML mein kaise link karte hain?", options:["<style src='style.css'>","<css link='style.css'>","<link rel='stylesheet' href='style.css'>","<script src='style.css'>"], answer:2},
+    {question:"Text ka color change karne ke liye kaunsi property hoti hai?", options:["font-color","text-color","color","background-color"], answer:2},
+    {question:"CSS mein class selector ka symbol kya hota hai?", options:["#",".","*","@"], answer:1},
+    {question:"Padding ka matlab kya hai?", options:["Elements ke beech space","Content aur border ke beech space","Border ke bahar space","Text ko bold karna"], answer:1},
+    {question:"Responsive design ke liye kaunsa feature use hota hai?", options:["Transitions","Media Queries","Variables","Flexbox"], answer:1},
+    {question:"ID selector ka symbol kya hota hai?", options:[".","#","@","*"], answer:1},
+    {question:"Background image set karne ke liye kaunsi property hoti hai?", options:["image","background-img","background-image","bg-image"], answer:2},
+    {question:"Text ko center karne ke liye kaunsi property hoti hai?", options:["align","text-align","center","float"], answer:1},
+    {question:"Flexbox enable karne ke liye display ki value kya hoti hai?", options:["block","inline","flex","grid"], answer:2}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const questionEl = document.getElementById("question");
+const options = document.querySelectorAll(".option");
+const nextBtn = document.getElementById("next-btn");
+const bar = document.getElementById("bar");
+
+// ===== Load Question =====
+function loadQuestion() {
+    answered = false;
+    nextBtn.style.display = "none";
+    const q = quizData[current];
+    questionEl.innerText = q.question;
+
+    options.forEach((btn,index)=>{
+        btn.innerText = q.options[index];
+        btn.style.background="#222";
+        btn.style.color="#fff";
+        btn.disabled=false;
+    });
+
+    bar.style.width = (current/quizData.length)*100 + "%";
+}
+
+// ===== Select Answer =====
+function selectAnswer(index){
+    if(answered) return;
+    answered = true;
+    const correct = quizData[current].answer;
+
+    if(index === correct){
+        options[index].style.background = "#00ff88";
+        options[index].style.color = "#000";
+        score++;
+    }else{
+        options[index].style.background = "#ff4444";
+        options[correct].style.background = "#00ff88";
+        options[correct].style.color = "#000";
+    }
+
+    options.forEach(btn=>btn.disabled=true);
+
+    // ✅ Show Next button after selection
+    nextBtn.style.display = "block";
+}
+
+// ===== Next Question =====
+function nextQuestion(){
+    current++;
+    if(current<quizData.length){
+        loadQuestion();
+    }else{
+        bar.style.width="100%";
+        alert(`Quiz Finished!\nYour Score: ${score} / ${quizData.length}`);
+        restartQuiz();
+    }
+}
+
+// ===== Restart Quiz =====
+function restartQuiz(){
+    current=0;
+    score=0;
+    loadQuestion();
+}
+
+// ===== Initial Load =====
+loadQuestion();
+</script>
+
+</body>
+</html>
